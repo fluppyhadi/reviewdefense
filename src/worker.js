@@ -7,10 +7,12 @@ Rules:
 - Never promise the review will be removed. Removal is only plausible when a review breaks the platform's content policy (typical categories: irrelevant to the stay, retaliation or extortion, discriminatory or abusive language, private information, a stay that never happened). A review that is simply negative or unfair-but-honest usually stays up.
 - Tell the host to confirm against the platform's current review policy, because rules change.
 - The public reply must be calm, short (60-110 words), non-defensive, written for future guests who will read it.
-- The removal request must be factual, polite, and name the specific policy category it relies on. If removal chances are low, say so and keep the request short.
+- Only write a removal request when removal_chance is "medium" or "high". Otherwise set removal_request to an empty string. Never put your own assessment of the chances inside the removal request: it must read as the host's own factual, polite request to the platform and name the specific policy category it relies on.
+- If the review is positive or neutral (no complaint), action is "no_action", removal_request is empty, and public_reply is a short, warm thank-you.
 Return ONLY JSON with keys:
+"action" ("report" when removal_chance is medium or high; "reply_only" for a negative review that cannot realistically be removed; "no_action" for positive or neutral reviews),
 "category" (short string), "removal_chance" ("low" | "medium" | "high"), "why" (2-3 sentences),
-"removal_request" (string, ready to paste), "public_reply" (string, ready to paste), "check_before_sending" (array of 1-3 short strings).`;
+"removal_request" (string, ready to paste, or empty), "public_reply" (string, ready to paste), "check_before_sending" (array of 1-3 short strings).`;
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
