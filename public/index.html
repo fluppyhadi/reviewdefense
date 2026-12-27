@@ -30,7 +30,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px 
 .ghost{background:transparent;color:var(--accent);padding:6px 12px;font-size:14px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .verdict{border-left:6px solid var(--line);padding:4px 0 4px 14px;margin-bottom:20px}
-.verdict.low{border-color:var(--low)}.verdict.medium{border-color:var(--mid)}.verdict.high{border-color:var(--high)}
+.verdict.low{border-color:var(--low)}.verdict.medium{border-color:var(--mid)}.verdict.high{border-color:var(--high)}.verdict.reply{border-color:var(--mid)}.verdict.none{border-color:var(--high)}
 .verdict h2{margin:0;font-size:20px}
 .verdict p{margin:6px 0 0;color:var(--muted)}
 .block{margin-bottom:20px}
@@ -87,13 +87,20 @@ function block(title, text) {
 }
 
 function render(d) {
-  const lvl = ["low", "medium", "high"].includes(d.removal_chance) ? d.removal_chance : "low";
-  const label = { low: "Removal is unlikely", medium: "Removal is possible", high: "Removal looks plausible" }[lvl];
+  const chance = ["low", "medium", "high"].includes(d.removal_chance) ? d.removal_chance : "low";
+  let action = ["report", "reply_only", "no_action"].includes(d.action) ? d.action : (chance === "low" ? "reply_only" : "report");
+  if (action === "report" && chance === "low") action = "reply_only";
+  const meta = {
+    report: { cls: chance, label: chance === "high" ? "Worth reporting: removal looks plausible" : "Worth reporting: removal is possible" },
+    reply_only: { cls: "reply", label: "Not reportable. Reply publicly instead" },
+    no_action: { cls: "none", label: "No action needed" },
+  }[action];
   const checks = Array.isArray(d.check_before_sending) ? d.check_before_sending : [];
+  const removal = String(d.removal_request || "").trim();
   out.innerHTML =
-    `<div class="verdict ${lvl}"><h2>${label}</h2><p><strong>${esc(d.category)}.</strong> ${esc(d.why)}</p></div>` +
-    block("Removal request", d.removal_request) +
-    block("Public reply", d.public_reply) +
+    `<div class="verdict ${meta.cls}"><h2>${meta.label}</h2><p><strong>${esc(d.category)}.</strong> ${esc(d.why)}</p></div>` +
+    (action === "report" && removal ? block("Removal request", removal) : "") +
+    block(action === "no_action" ? "Thank-you reply" : "Public reply", d.public_reply) +
     (checks.length ? `<div class="block"><h3>Check before you send</h3><ul class="check">${checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : "");
 }
 
