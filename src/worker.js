@@ -41,30 +41,38 @@ async function analyze(request, env) {
     `Star rating: ${stars || "not given"}\n\nGuest review:\n"""${review}"""\n\n` +
     `Host's notes on what actually happened:\n"""${facts || "none provided"}"""`;
 
-  // Try the main model first, then a backup. Retry once on temporary errors.
+  // Try the main model first, then a backup. Low "thinking" keeps answers fast.
+  // If a model rejects that setting (400), retry once without it. Retry once on temporary errors.
   const models = [...new Set([env.GEMINI_MODEL || "gemini-3.8-flash", "gemini-3.5-flash-lite"])];
-  const payload = JSON.stringify({
-    systemInstruction: { parts: [{ text: SYSTEM }] },
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
-  });
+  const makePayload = (withThinking) =>
+    JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.4,
+        ...(withThinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
+      },
+    });
 
   let res = null;
   for (const model of models) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    let thinking = true;
+    for (let attempt = 0; attempt < 3; attempt++) {
       try {
         res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
           {
             method: "POST",
             headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-            body: payload,
+            body: makePayload(thinking),
           }
         );
       } catch {
         res = null;
       }
       if (res && res.ok) break;
+      if (res && res.status === 400 && thinking) { thinking = false; continue; }
       const temporary = !res || [429, 500, 503, 504].includes(res.status);
       if (!temporary) break; // e.g. 404 wrong model name: go straight to the next model
       await new Promise((r) => setTimeout(r, 1200));
