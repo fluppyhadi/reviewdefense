@@ -7,6 +7,9 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  "vars": {
+    "BUY_URL": "mailto:khanhadi0009@gmail.com?subject=Credit%20pack"
+  },
   "kv_namespaces": [
     { "binding": "USERS", "id": "de585b53743740eeabd8c9d15e49d47e" }
   ]
