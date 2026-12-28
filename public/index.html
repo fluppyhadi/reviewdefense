@@ -21,7 +21,7 @@ h1{font-size:clamp(28px,5vw,46px);line-height:1.1;font-weight:800;margin:0 0 12p
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
 label{display:block;font-weight:600;margin:0 0 6px}
 .hint{color:var(--muted);font-size:14px;margin:0 0 6px;font-weight:400}
-textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea,select,input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
 textarea{min-height:130px;resize:vertical}
 .field{margin-bottom:16px}
 button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px solid var(--accent);padding:10px 16px}
@@ -41,6 +41,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px 
 .empty{color:var(--muted)}
 .error{color:var(--err);font-weight:600}
 .note{color:var(--muted);font-size:13px;margin-top:24px}
+.bal{color:var(--muted);font-size:14px;margin:6px 0 0}a.buy{display:inline-block;margin:8px 0;font-weight:600;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -50,6 +51,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px 
 
   <div class="grid">
     <section class="panel" aria-label="Review details">
+      <div class="field">
+        <label for="email">Your email <span class="hint">(used only to count your free reviews and credits)</span></label>
+        <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+        <p class="bal" id="bal"></p>
+      </div>
       <div class="field">
         <label for="review">Guest review</label>
         <textarea id="review" placeholder="Paste the full review text here"></textarea>
@@ -114,20 +120,54 @@ out.addEventListener("click", async (e) => {
   } catch { b.textContent = "Select and copy manually"; }
 });
 
+const post = async (path, data) => {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+  return { ok: r.ok, status: r.status, d: await r.json() };
+};
+const emailVal = () => $("email").value.trim();
+const validEmail = (e) => /^\S+@\S+\.\S{2,}$/.test(e);
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const showBal = (b) => { $("bal").textContent = b ? `${plural(b.free, "free review")} left, ${plural(b.credits, "credit")}` : ""; };
+
+async function refreshBal() {
+  const email = emailVal();
+  if (!validEmail(email)) return showBal(null);
+  try { localStorage.setItem("rd_email", email); } catch {}
+  try { const r = await post("/api/status", { email }); if (r.ok) showBal(r.d.balance); } catch {}
+}
+try { $("email").value = localStorage.getItem("rd_email") || ""; } catch {}
+$("email").addEventListener("change", refreshBal);
+refreshBal();
+
+function paywall(d) {
+  out.innerHTML =
+    `<div class="verdict reply"><h2>You’re out of free reviews</h2><p>${esc(d.error)}</p></div>` +
+    (d.buy_url ? `<a class="buy" href="${esc(d.buy_url)}" target="_blank" rel="noopener">Buy credits</a>` : `<p class="empty">Ask the owner for a credit code.</p>`) +
+    `<div class="field"><label for="code">Have a credit code?</label><input id="code" placeholder="HOST-XXXX">
+     <button class="ghost" id="redeem" style="margin-top:8px">Redeem code</button><p class="bal" id="rmsg"></p></div>`;
+  $("redeem").onclick = async () => {
+    $("rmsg").textContent = "Checking…";
+    try {
+      const r = await post("/api/redeem", { email: emailVal(), code: $("code").value });
+      if (!r.ok) { $("rmsg").textContent = r.d.error; return; }
+      showBal(r.d.balance);
+      out.innerHTML = `<p class="empty">Added ${plural(r.d.added, "credit")}. Press “Analyze this review” again.</p>`;
+    } catch { $("rmsg").textContent = "Could not reach the server. Try again."; }
+  };
+}
+
 btn.addEventListener("click", async () => {
   const review = $("review").value.trim();
+  if (!validEmail(emailVal())) { out.innerHTML = `<p class="error">Enter your email first.</p>`; return; }
   if (review.length < 20) { out.innerHTML = `<p class="error">Paste the full review first (at least 20 characters).</p>`; return; }
   btn.disabled = true; btn.textContent = "Analyzing…";
   out.innerHTML = `<p class="empty">Reading the review…</p>`;
   try {
-    const r = await fetch("/api/analyze", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ review, stars: $("stars").value, facts: $("facts").value }),
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Something went wrong.");
-    render(d);
+    const r = await post("/api/analyze", { email: emailVal(), review, stars: $("stars").value, facts: $("facts").value });
+    if (r.status === 402) { showBal(r.d.balance); paywall(r.d); return; }
+    if (!r.ok) throw new Error(r.d.error || "Something went wrong.");
+    render(r.d);
+    showBal(r.d.balance);
   } catch (err) {
     out.innerHTML = `<p class="error">${esc(err.message)}</p>`;
   } finally {
