@@ -1,4 +1,4 @@
-// Cloudflare Worker: serves /api/analyze, everything else comes from the public/ folder.
+// Cloudflare Worker: /api/analyze, /api/status, /api/redeem. Everything else comes from the public/ folder.
 // Needs secret GEMINI_API_KEY (and optional GEMINI_MODEL) in the Worker's settings.
 
 const SYSTEM = `You help short-term rental hosts respond to a bad guest review.
@@ -97,12 +97,107 @@ async function analyze(request, env) {
   }
 }
 
+// ---------- accounts: 2 free reviews, then credits ----------
+// KV binding USERS stores: user:<email> -> {freeUsed, credits}, code:<CODE> -> credits (you add codes by hand).
+const FREE_REVIEWS = 2;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const today = () => new Date().toISOString().slice(0, 10);
+const clientIp = (req) => req.headers.get("CF-Connecting-IP") || "unknown";
+
+function cleanEmail(v) {
+  const e = String(v || "").trim().toLowerCase();
+  return e.length <= 120 && EMAIL_RE.test(e) ? e : null;
+}
+async function getUser(env, email) {
+  const raw = await env.USERS.get("user:" + email);
+  return raw ? JSON.parse(raw) : null;
+}
+const putUser = (env, email, u) => env.USERS.put("user:" + email, JSON.stringify(u));
+const balance = (u) => ({ free: Math.max(0, FREE_REVIEWS - u.freeUsed), credits: u.credits });
+async function bump(env, key) {
+  const n = Number(await env.USERS.get(key)) + 1;
+  await env.USERS.put(key, String(n), { expirationTtl: 172800 });
+  return n;
+}
+async function readBody(request) {
+  try { return await request.json(); } catch { return null; }
+}
+
+async function status(request, env) {
+  const body = await readBody(request);
+  const email = cleanEmail(body?.email);
+  if (!email) return json({ error: "Enter a valid email address." }, 400);
+  const user = (await getUser(env, email)) || { freeUsed: 0, credits: 0 };
+  return json({ balance: balance(user) });
+}
+
+async function metered(request, env) {
+  if (!env.USERS) return json({ error: "Server is missing the USERS storage binding." }, 500);
+  const body = await readBody(request);
+  if (!body) return json({ error: "Send valid JSON." }, 400);
+  const email = cleanEmail(body.email);
+  if (!email) return json({ error: "Enter a valid email address." }, 400);
+  if (String(body.review || "").trim().length < 20)
+    return json({ error: "Paste the full review (at least 20 characters)." }, 400);
+
+  const ip = clientIp(request);
+  if ((await bump(env, `ipcalls:${ip}:${today()}`)) > 40)
+    return json({ error: "Too many requests from this network today. Try again tomorrow." }, 429);
+
+  let user = await getUser(env, email);
+  if (!user) {
+    if ((await bump(env, `ipnew:${ip}:${today()}`)) > 5)
+      return json({ error: "Too many new accounts from this network today. Try again tomorrow." }, 429);
+    user = { freeUsed: 0, credits: 0 };
+  }
+
+  let used;
+  if (user.freeUsed < FREE_REVIEWS) { user.freeUsed++; used = "free"; }
+  else if (user.credits > 0) { user.credits--; used = "credit"; }
+  else
+    return json({ error: "You have used your 2 free reviews. Redeem a credit code or buy credits to continue.",
+      needs_credits: true, buy_url: env.BUY_URL || "", balance: balance(user) }, 402);
+  await putUser(env, email, user);
+
+  const res = await analyze(new Request(request.url, { method: "POST", body: JSON.stringify(body) }), env);
+  if (!res.ok) { // the AI failed: give the review back
+    const fresh = (await getUser(env, email)) || user;
+    if (used === "free") fresh.freeUsed = Math.max(0, fresh.freeUsed - 1); else fresh.credits++;
+    await putUser(env, email, fresh);
+    return res;
+  }
+  const data = await res.json();
+  return json({ ...data, balance: balance((await getUser(env, email)) || user) });
+}
+
+async function redeem(request, env) {
+  if (!env.USERS) return json({ error: "Server is missing the USERS storage binding." }, 500);
+  const body = await readBody(request);
+  const email = cleanEmail(body?.email);
+  const code = String(body?.code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 40);
+  if (!email) return json({ error: "Enter a valid email address first." }, 400);
+  if (code.length < 4) return json({ error: "Enter your credit code." }, 400);
+  if ((await bump(env, `ipredeem:${clientIp(request)}:${today()}`)) > 10)
+    return json({ error: "Too many attempts. Try again tomorrow." }, 429);
+
+  const raw = await env.USERS.get("code:" + code);
+  const n = Number(raw);
+  if (!raw || !(n > 0)) return json({ error: "That code is not valid or was already used." }, 400);
+  await env.USERS.delete("code:" + code);
+  const user = (await getUser(env, email)) || { freeUsed: 0, credits: 0 };
+  user.credits += n;
+  await putUser(env, email, user);
+  return json({ added: n, balance: balance(user) });
+}
+
+const routes = { "/api/analyze": metered, "/api/status": status, "/api/redeem": redeem };
+
 export default {
   async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === "/api/analyze") {
+    const handler = routes[new URL(request.url).pathname];
+    if (handler) {
       if (request.method !== "POST") return json({ error: "Use POST." }, 405);
-      return analyze(request, env);
+      return handler(request, env);
     }
     return env.ASSETS.fetch(request);
   },
