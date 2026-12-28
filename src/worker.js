@@ -102,6 +102,7 @@ async function analyze(request, env) {
 const FREE_REVIEWS = 2;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const today = () => new Date().toISOString().slice(0, 10);
+const safeUrl = (u) => (/^(https:\/\/|mailto:)/i.test(u || "") ? u : "");
 const clientIp = (req) => req.headers.get("CF-Connecting-IP") || "unknown";
 
 function cleanEmail(v) {
@@ -125,10 +126,11 @@ async function readBody(request) {
 
 async function status(request, env) {
   const body = await readBody(request);
+  const buy_url = safeUrl(env.BUY_URL);
   const email = cleanEmail(body?.email);
-  if (!email) return json({ error: "Enter a valid email address." }, 400);
+  if (!email) return json({ buy_url, balance: null });
   const user = (await getUser(env, email)) || { freeUsed: 0, credits: 0 };
-  return json({ balance: balance(user) });
+  return json({ buy_url, balance: balance(user) });
 }
 
 async function metered(request, env) {
@@ -156,7 +158,7 @@ async function metered(request, env) {
   else if (user.credits > 0) { user.credits--; used = "credit"; }
   else
     return json({ error: "You have used your 2 free reviews. Redeem a credit code or buy credits to continue.",
-      needs_credits: true, buy_url: env.BUY_URL || "", balance: balance(user) }, 402);
+      needs_credits: true, buy_url: safeUrl(env.BUY_URL), balance: balance(user) }, 402);
   await putUser(env, email, user);
 
   const res = await analyze(new Request(request.url, { method: "POST", body: JSON.stringify(body) }), env);
