@@ -55,6 +55,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px 
         <label for="email">Your email <span class="hint">(used only to count your free reviews and credits)</span></label>
         <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
         <p class="bal" id="bal"></p>
+        <button class="ghost" id="buy" type="button">Buy credits</button>
       </div>
       <div class="field">
         <label for="review">Guest review</label>
@@ -129,12 +130,20 @@ const validEmail = (e) => /^\S+@\S+\.\S{2,}$/.test(e);
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const showBal = (b) => { $("bal").textContent = b ? `${plural(b.free, "free review")} left, ${plural(b.credits, "credit")}` : ""; };
 
+let buyUrl = "";
+const PACK_TEXT = "6 reviews for $12.99"; // change this line to change the pack shown on the site
 async function refreshBal() {
-  const email = emailVal();
-  if (!validEmail(email)) return showBal(null);
-  try { localStorage.setItem("rd_email", email); } catch {}
-  try { const r = await post("/api/status", { email }); if (r.ok) showBal(r.d.balance); } catch {}
+  const email = emailVal(), ok = validEmail(email);
+  if (ok) { try { localStorage.setItem("rd_email", email); } catch {} }
+  try {
+    const r = await post("/api/status", ok ? { email } : {});
+    if (r.ok) { buyUrl = r.d.buy_url || ""; showBal(ok ? r.d.balance : null); }
+  } catch {}
 }
+$("buy").addEventListener("click", () => {
+  if (buyUrl) { if (buyUrl.startsWith("mailto:")) location.href = buyUrl; else window.open(buyUrl, "_blank", "noopener"); return; }
+  out.innerHTML = `<div class="verdict reply"><h2>Credit packs are opening soon</h2><p>${esc(PACK_TEXT)}. Ask the owner for a credit code in the meantime.</p></div>`;
+});
 try { $("email").value = localStorage.getItem("rd_email") || ""; } catch {}
 $("email").addEventListener("change", refreshBal);
 refreshBal();
