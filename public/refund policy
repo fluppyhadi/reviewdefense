@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund Policy | Review Defense Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#1b2733;--muted:#5b6b7a;--line:#d3dce6;--accent:#0f4c81}
+@media (prefers-color-scheme:dark){:root{--bg:#10171e;--panel:#18222c;--ink:#e6edf3;--muted:#93a4b3;--line:#2a3846;--accent:#6fb1ec}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif;line-height:1.6}
+main{max-width:740px;margin:0 auto;padding:32px 20px 64px}
+a{color:var(--accent);font-weight:600}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:12px 0 4px}
+h2{font-size:19px;margin:28px 0 6px}
+p,li{margin:6px 0}ul{padding-left:20px}
+.meta{color:var(--muted);font-size:14px;margin:0 0 8px}
+.back{font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">← Back to Review Defense Kit</a>
+<h1>Refund Policy</h1>
+<p class="meta">Last updated: 30 December 2026</p>
+
+<h2>Our promise</h2>
+<p>If a pack is not right for you, ask within 14 days of buying it.</p>
+<h2>What we refund</h2>
+<ul>
+<li><strong>Unused pack:</strong> full refund within 14 days of purchase.</li>
+<li><strong>Partly used pack:</strong> refund for the unused analyses within 14 days of purchase. Amount = price paid ÷ analyses in the pack × unused analyses.</li>
+<li><strong>Accidental or duplicate purchase:</strong> refunded in full.</li>
+<li><strong>Failed analyses:</strong> if the Service shows an error, the analysis is not counted. If something still looks wrong, write to us and we will fix your balance or refund you.</li>
+</ul>
+<h2>What is not a reason for a refund</h2>
+<p>The platform’s decision about your review. We draft requests and replies, and we never promise removal. This does not affect any rights you have under consumer law.</p>
+<h2>How to ask</h2>
+<p>Email <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a> from the address you bought with and include your order receipt. Paid orders are processed by Paddle, our merchant of record, so the refund may be issued through Paddle. You can also get help with an order at <a href="https://paddle.net" rel="noopener">paddle.net</a>.</p>
+<h2>Free analyses</h2>
+<p>The 2 free analyses cost nothing, so there is nothing to refund.</p>
+
+<footer><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a> · <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a></footer>
+</main>
+</body>
+</html>
