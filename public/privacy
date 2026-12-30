@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy | Review Defense Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#1b2733;--muted:#5b6b7a;--line:#d3dce6;--accent:#0f4c81}
+@media (prefers-color-scheme:dark){:root{--bg:#10171e;--panel:#18222c;--ink:#e6edf3;--muted:#93a4b3;--line:#2a3846;--accent:#6fb1ec}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif;line-height:1.6}
+main{max-width:740px;margin:0 auto;padding:32px 20px 64px}
+a{color:var(--accent);font-weight:600}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:12px 0 4px}
+h2{font-size:19px;margin:28px 0 6px}
+p,li{margin:6px 0}ul{padding-left:20px}
+.meta{color:var(--muted);font-size:14px;margin:0 0 8px}
+.back{font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">← Back to Review Defense Kit</a>
+<h1>Privacy Policy</h1>
+<p class="meta">Last updated: 30 December 2026</p>
+
+<h2>1. Who is responsible</h2>
+<p>Abdul Hadi Khan, an individual based in Pakistan, operates Review Defense Kit and is responsible for your personal data. Contact: <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a>.</p>
+<h2>2. What we collect</h2>
+<ul>
+<li><strong>Your email address</strong>, to count your free analyses and your pack balance.</li>
+<li><strong>What you submit:</strong> the review text, star rating and your notes, only to produce your result, all of these aren't stored at our database and are deleted after the review analyses is produced</li>
+<li><strong>Technical data:</strong> your IP address, used for abuse limits, and standard server logs.</li>
+<li><strong>Payment data:</strong> handled by Paddle. We do not receive your card number. We may receive limited order details such as email, amount and country.</li>
+</ul>
+<h2>3. How your review text is handled</h2>
+<p>We do not intentionally store the review text you submit. It is sent to Google’s Gemini API to generate your result and is processed under Google’s terms for that API. Depending on the service tier, Google may keep inputs and outputs and use them to improve its products. Please remove names, contact details and other personal information before you paste a review.</p>
+<h2>4. Why we use your data</h2>
+<p>To provide the Service, to prevent abuse, to process payments, and to answer your questions. Where UK or EU law applies, our bases are performing our contract with you and our legitimate interest in running a secure service.</p>
+<h2>5. Who we share it with</h2>
+<p>Service providers that process data for us: Cloudflare (hosting and storage), Google (AI processing) and Paddle (payments). We do not sell your personal data.</p>
+<h2>6. How long we keep it</h2>
+<p>Your email and balance are kept while the Service operates, or until you ask us to delete them. IP-based usage counters expire automatically within about two days.</p>
+<h2>7. Cookies and browser storage</h2>
+<p>We do not use advertising or analytics cookies. Your browser stores your email address locally so the form can pre-fill it. You can clear it at any time in your browser settings.</p>
+<h2>8. International transfers</h2>
+<p>We are based in Pakistan and our providers may process data in other countries, including the United States.</p>
+<h2>9. Your rights</h2>
+<p>You can ask us to access, correct or delete your data, or to object to its use, by emailing <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a>. If you are in the UK or EU, you can also complain to your local data protection authority.</p>
+<h2>10. Children</h2>
+<p>The Service is not for anyone under 18.</p>
+<h2>11. Changes</h2>
+<p>If we change this policy, we will update the date above.</p>
+
+<footer><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a> · <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a></footer>
+</main>
+</body>
+</html>
