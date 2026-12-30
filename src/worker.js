@@ -556,16 +556,14 @@ async function verifyPaddleSignature(request, rawBody, secret) {
     return false;
   }
 
-  // Reject timestamps more than five minutes away from the current time.
-  // Transaction-level deduplication below also helps prevent replayed events.
+  // Reject webhook signatures more than five seconds from the current time.
   const age = Math.abs(Date.now() / 1000 - timestampNumber);
 
-  if (age > 300) {
+  if (age > 5) {
     return false;
   }
 
   const signedPayload = `${timestamp}:${rawBody}`;
-
   const encoder = new TextEncoder();
 
   const key = await crypto.subtle.importKey(
@@ -601,8 +599,8 @@ async function verifyPaddleSignature(request, rawBody, secret) {
 
     for (let i = 0; i < expectedSignature.length; i++) {
       difference |=
-        expectedSignature.charCodeAt(i) ^
-        signature.charCodeAt(i);
+        signature.charCodeAt(i) ^
+        expectedSignature.charCodeAt(i);
     }
 
     return difference === 0;
@@ -675,9 +673,9 @@ async function paddleWebhook(request, env) {
     }, 400);
   }
 
-  // Only grant credits for the configured product price.
-  const lineItems = Array.isArray(transaction.line_items)
-    ? transaction.line_items
+  // Paddle places calculated line items inside transaction.details.line_items.
+  const lineItems = Array.isArray(transaction.details?.line_items)
+    ? transaction.details.line_items
     : [];
 
   const matchingItems = lineItems.filter(
@@ -705,12 +703,8 @@ async function paddleWebhook(request, env) {
     }, 400);
   }
 
-  // Prefer the email passed through Paddle Checkout customData.
-  // Fall back to the transaction's customer email if available.
-  const email = cleanEmail(
-    transaction.custom_data?.email ||
-    transaction.customer?.email
-  );
+  // The checkout must pass the purchaser's email through custom data.
+  const email = cleanEmail(transaction.custom_data?.email);
 
   if (!email) {
     return json({
@@ -719,7 +713,6 @@ async function paddleWebhook(request, env) {
   }
 
   const creditsToAdd = PADDLE_CREDITS_PER_PACK * quantity;
-
   const transactionKey = `paddle:transaction:${transactionId}`;
 
   // Best-effort duplicate protection using KV.
