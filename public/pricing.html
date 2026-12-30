@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing | Review Defense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #eef2f6;
+  --panel: #fff;
+  --ink: #1b2733;
+  --muted: #5b6b7a;
+  --line: #d3dce6;
+  --accent: #0f4c81;
+  --accent-light: #e6f0f8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10171e;
+    --panel: #18222c;
+    --ink: #e6edf3;
+    --muted: #93a4b3;
+    --line: #2a3846;
+    --accent: #6fb1ec;
+    --accent-light: #22394d;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Schibsted Grotesk", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.15;
+  margin: 14px 0 8px;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 28px 0 8px;
+}
+
+p {
+  margin: 8px 0;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.back {
+  font-size: 14px;
+}
+
+.intro {
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.plan {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.plan.featured {
+  border: 2px solid var(--accent);
+}
+
+.plan h2 {
+  margin: 0 0 12px;
+}
+
+.price {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 12px 0 4px;
+}
+
+.price-detail {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.plan ul {
+  padding-left: 20px;
+  margin: 20px 0 0;
+}
+
+.plan li {
+  margin: 8px 0;
+}
+
+.tag {
+  display: inline-block;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+
+.note {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-top: 24px;
+}
+
+.note strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 40px;
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<a class="back" href="/">← Back to Review Defense</a>
+
+<h1>Simple, transparent pricing.</h1>
+
+<p class="meta">Choose the access that works for you.</p>
+
+<p class="intro">
+  Start analyzing reviews for free. When you need more,
+  purchase a one-time credit pack. No recurring subscriptions
+  or hidden fees.
+</p>
+
+<section class="pricing-grid">
+
+  <div class="plan">
+    <span class="tag">Get started</span>
+    <h2>Free Trial</h2>
+
+    <div class="price">$0</div>
+    <p class="price-detail">2 free review analyses</p>
+
+    <ul>
+      <li>2 review analyses included</li>
+      <li>AI-powered review assessment</li>
+      <li>Policy-based guidance</li>
+      <li>Recommended next steps</li>
+      <li>Suggested professional responses</li>
+      <li>No payment required</li>
+    </ul>
+  </div>
+
+  <div class="plan featured">
+    <span class="tag">One-time purchase</span>
+    <h2>20 Review Pack</h2>
+
+    <div class="price">$24.99</div>
+    <p class="price-detail">20 review analyses · $1.25 per analysis</p>
+
+    <ul>
+      <li>20 review analyses</li>
+      <li>AI-powered review assessment</li>
+      <li>Policy-based guidance</li>
+      <li>Recommended next steps</li>
+      <li>Suggested professional responses</li>
+      <li>No recurring subscription</li>
+    </ul>
+  </div>
+
+</section>
+
+<div class="note">
+  <strong>How it works</strong>
+  Each analysis uses one credit. Your first two analyses are
+  completely free. Once those are used, you can purchase a
+  20-analysis pack for $24.99.
+</div>
+
+<h2>Frequently asked questions</h2>
+
+<h2>Do I need to pay to get started?</h2>
+<p>
+  No. Every new user receives two free review analyses.
+  No payment is required to use the free allowance.
+</p>
+
+<h2>Is this a subscription?</h2>
+<p>
+  No. The 20-review pack is a one-time purchase.
+  You are not automatically charged again.
+</p>
+
+<h2>What does one credit include?</h2>
+<p>
+  One credit allows you to submit one customer review for
+  AI-powered assessment and receive the corresponding
+  recommendations and suggested response.
+</p>
+
+<h2>Does Review Defense guarantee review removal?</h2>
+<p>
+  No. Review Defense helps businesses assess potentially
+  unfair or policy-violating reviews and understand their
+  options. The relevant platform makes all final moderation
+  and removal decisions.
+</p>
+
+<h2>What if an analysis fails?</h2>
+<p>
+  Failed analyses that return an error are not intended to
+  consume a credit. If you experience a balance issue,
+  contact us for assistance.
+</p>
+
+<footer>
+  <a href="/terms.html">Terms</a> ·
+  <a href="/privacy.html">Privacy</a> ·
+  <a href="/refund.html">Refunds</a> ·
+  <a href="mailto:khanhadi0009@gmail.com">Contact</a>
+</footer>
+
+</main>
+</body>
+</html>
