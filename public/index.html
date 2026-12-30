@@ -1,12 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Review Defense Kit for short-term rental hosts</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+
+<!-- Paddle.js -->
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+
 <style>
 :root{--bg:#eef2f6;--panel:#fff;--ink:#1b2733;--muted:#5b6b7a;--line:#d3dce6;--accent:#0f4c81;--accent-ink:#fff;--low:#a4372a;--mid:#9a6a10;--high:#1f7a4d;--err:#a4372a}
 @media (prefers-color-scheme:dark){:root{--bg:#10171e;--panel:#18222c;--ink:#e6edf3;--muted:#93a4b3;--line:#2a3846;--accent:#6fb1ec;--accent-ink:#0b1722;--low:#ef8f82;--mid:#e0b25a;--high:#6fcf9b;--err:#ef8f82}}
@@ -41,11 +47,17 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px 
 .empty{color:var(--muted)}
 .error{color:var(--err);font-weight:600}
 .note{color:var(--muted);font-size:13px;margin-top:24px}
-.bal{color:var(--muted);font-size:14px;margin:6px 0 0}a.buy{display:inline-block;margin:8px 0;font-weight:600;color:var(--accent)}
-.policy{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:20px;background:var(--bg)}.policy h3{margin:0 0 4px;font-size:15px}.policy p{margin:4px 0;font-size:14px;color:var(--muted)}.policy a{color:var(--accent);font-weight:600}mark{background:#ffe08a;color:#1b2733;padding:0 3px;border-radius:3px}
-footer.site{max-width:1040px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:14px}footer.site a{color:var(--accent);font-weight:600}
+.bal{color:var(--muted);font-size:14px;margin:6px 0 0}
+.policy{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:20px;background:var(--bg)}
+.policy h3{margin:0 0 4px;font-size:15px}
+.policy p{margin:4px 0;font-size:14px;color:var(--muted)}
+.policy a{color:var(--accent);font-weight:600}
+mark{background:#ffe08a;color:#1b2733;padding:0 3px;border-radius:3px}
+footer.site{max-width:1040px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:14px}
+footer.site a{color:var(--accent);font-weight:600}
 </style>
 </head>
+
 <body>
 <main>
   <h1>Got a bad review? Know your options before you reply.</h1>
@@ -59,10 +71,12 @@ footer.site{max-width:1040px;margin:0 auto;padding:0 20px 40px;color:var(--muted
         <p class="bal" id="bal"></p>
         <button class="ghost" id="buy" type="button">Buy analyses</button>
       </div>
+
       <div class="field">
         <label for="review">Guest review</label>
         <textarea id="review" placeholder="Paste the full review text here"></textarea>
       </div>
+
       <div class="field">
         <label for="stars">Star rating</label>
         <select id="stars">
@@ -70,10 +84,12 @@ footer.site{max-width:1040px;margin:0 auto;padding:0 20px 40px;color:var(--muted
           <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
         </select>
       </div>
+
       <div class="field">
         <label for="facts">What actually happened <span class="hint">(optional, but it makes the draft better)</span></label>
         <textarea id="facts" placeholder="Example: Guest checked in late, never contacted me about the heating, and left after one night."></textarea>
       </div>
+
       <button class="primary" id="go">Analyze this review</button>
       <p class="note">Drafts only. Nothing is sent to your booking platform for you. Check the platform’s current review policy before you submit anything.</p>
     </section>
@@ -83,13 +99,41 @@ footer.site{max-width:1040px;margin:0 auto;padding:0 20px 40px;color:var(--muted
     </section>
   </div>
 </main>
-<footer class="site"><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a> · <a href="/pricing.html">Pricing</a> · <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a><br>Not affiliated with Airbnb, Vrbo or Booking.com. Drafts only, no guarantee of removal.</footer>
+
+<footer class="site">
+  <a href="/terms.html">Terms</a> ·
+  <a href="/privacy.html">Privacy</a> ·
+  <a href="/refund.html">Refunds</a> ·
+  <a href="/pricing.html">Pricing</a> ·
+  <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a>
+  <br>
+  Not affiliated with Airbnb, Vrbo or Booking.com. Drafts only, no guarantee of removal.
+</footer>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const out = $("out"), btn = $("go");
 
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// ========================================
+// PADDLE INITIALIZATION - LIVE ENVIRONMENT
+// ========================================
+
+const PADDLE_PRICE_ID = "pri_01mb38c0ghdbhny32s94v0zv0c";
+
+Paddle.Initialize({
+  token: "live_73d7e0ab3ac4876cac68703e563"
+});
+
+// ========================================
+// EXISTING REVIEW ANALYSIS FUNCTIONALITY
+// ========================================
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;"
+}[c]));
 
 function block(title, text) {
   return `<div class="block"><div class="block-head"><h3>${title}</h3>
@@ -98,102 +142,283 @@ function block(title, text) {
 
 function render(d) {
   const chance = ["low", "medium", "high"].includes(d.removal_chance) ? d.removal_chance : "low";
-  let action = ["report", "reply_only", "no_action"].includes(d.action) ? d.action : (chance === "low" ? "reply_only" : "report");
+
+  let action = ["report", "reply_only", "no_action"].includes(d.action)
+    ? d.action
+    : (chance === "low" ? "reply_only" : "report");
+
   if (action === "report" && chance === "low") action = "reply_only";
+
   const meta = {
-    report: { cls: chance, label: chance === "high" ? "Worth reporting: removal looks plausible" : "Worth reporting: removal is possible" },
-    reply_only: { cls: "reply", label: "Not reportable. Reply publicly instead" },
-    no_action: { cls: "none", label: "No action needed" },
+    report: {
+      cls: chance,
+      label: chance === "high"
+        ? "Worth reporting: removal looks plausible"
+        : "Worth reporting: removal is possible"
+    },
+    reply_only: {
+      cls: "reply",
+      label: "Not reportable. Reply publicly instead"
+    },
+    no_action: {
+      cls: "none",
+      label: "No action needed"
+    },
   }[action];
-  const checks = Array.isArray(d.check_before_sending) ? d.check_before_sending : [];
+
+  const checks = Array.isArray(d.check_before_sending)
+    ? d.check_before_sending
+    : [];
+
   const removal = String(d.removal_request || "").trim();
   const subject = String(d.removal_subject || "").trim();
   const pol = d.policy;
   const hits = Array.isArray(d.matched_text) ? d.matched_text : [];
+
   const policyCard = action === "report" && pol
     ? `<div class="policy"><h3>Policy reference (Airbnb)</h3><p><strong>${esc(pol.name)}</strong></p><p>${esc(pol.summary)}</p>` +
       (hits.length ? `<p>Where the review matches: ${hits.map((t) => `<mark>${esc(t)}</mark>`).join(" ")}</p>` : "") +
       `<p><a href="${esc(pol.url)}" target="_blank" rel="noopener">Read the policy</a>` +
-      (d.form_url ? ` · <a href="${esc(d.form_url)}" target="_blank" rel="noopener">Open Airbnb’s review dispute form</a>` : "") + `</p></div>`
+      (d.form_url ? ` · <a href="${esc(d.form_url)}" target="_blank" rel="noopener">Open Airbnb’s review dispute form</a>` : "") +
+      `</p></div>`
     : "";
+
   out.innerHTML =
     `<div class="verdict ${meta.cls}"><h2>${meta.label}</h2><p><strong>${esc(d.category)}.</strong> ${esc(d.why)}</p></div>` +
     policyCard +
-    (action === "report" && removal ? block("Removal request (email or dispute form)", (subject ? `Subject: ${subject}\n\n` : "") + removal) : "") +
+    (action === "report" && removal
+      ? block("Removal request (email or dispute form)", (subject ? `Subject: ${subject}\n\n` : "") + removal)
+      : "") +
     block(action === "no_action" ? "Thank-you reply" : "Public reply", d.public_reply) +
-    (checks.length ? `<div class="block"><h3>Check before you send</h3><ul class="check">${checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : "");
+    (checks.length
+      ? `<div class="block"><h3>Check before you send</h3><ul class="check">${checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`
+      : "");
 }
 
 out.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-copy]");
   if (!b) return;
+
   try {
-    await navigator.clipboard.writeText(b.closest(".block").querySelector(".text").textContent);
+    await navigator.clipboard.writeText(
+      b.closest(".block").querySelector(".text").textContent
+    );
     b.textContent = "Copied";
     setTimeout(() => (b.textContent = "Copy"), 1500);
-  } catch { b.textContent = "Select and copy manually"; }
+  } catch {
+    b.textContent = "Select and copy manually";
+  }
 });
+
+// ========================================
+// API HELPERS AND CREDIT BALANCE
+// ========================================
 
 const post = async (path, data) => {
-  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
-  return { ok: r.ok, status: r.status, d: await r.json() };
-};
-const emailVal = () => $("email").value.trim();
-const validEmail = (e) => /^\S+@\S+\.\S{2,}$/.test(e);
-const an = (n) => `${n} ${n === 1 ? "analysis" : "analyses"}`;
-const showBal = (b) => { $("bal").textContent = b ? `${an(b.free)} free, ${an(b.credits)} in your pack` : ""; };
+  const r = await fetch(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(data)
+  });
 
-let buyUrl = "";
-const PACK_TEXT = "6 analyses for $12.99"; // change this line to change the pack shown on the site
-async function refreshBal() {
-  const email = emailVal(), ok = validEmail(email);
-  if (ok) { try { localStorage.setItem("rd_email", email); } catch {} }
+  return {
+    ok: r.ok,
+    status: r.status,
+    d: await r.json()
+  };
+};
+
+const emailVal = () => $("email").value.trim();
+
+const validEmail = (e) => /^\S+@\S+\.\S{2,}$/.test(e);
+
+const an = (n) => `${n} ${n === 1 ? "analysis" : "analyses"}`;
+
+const showBal = (b) => {
+  $("bal").textContent = b
+    ? `${an(b.free)} free, ${an(b.credits)} in your pack`
+    : "";
+};
+
+// ========================================
+// PADDLE CHECKOUT
+// ========================================
+
+function openPaddleCheckout() {
+  const email = emailVal();
+
+  if (!validEmail(email)) {
+    out.innerHTML = `<p class="error">Enter a valid email address first.</p>`;
+    $("email").focus();
+    return;
+  }
+
+  if (!window.Paddle) {
+    out.innerHTML = `<p class="error">Payment system is unavailable. Please refresh and try again.</p>`;
+    return;
+  }
+
   try {
-    const r = await post("/api/status", ok ? { email } : {});
-    if (r.ok) { buyUrl = r.d.buy_url || ""; showBal(ok ? r.d.balance : null); }
-  } catch {}
+    Paddle.Checkout.open({
+      items: [
+        {
+          priceId: PADDLE_PRICE_ID,
+          quantity: 1
+        }
+      ],
+
+      customer: {
+        email: email
+      },
+
+      customData: {
+        email: email
+      },
+
+      settings: {
+        displayMode: "overlay",
+        theme: "light",
+        locale: "en"
+      }
+    });
+  } catch (err) {
+    console.error("Paddle checkout error:", err);
+    out.innerHTML = `<p class="error">Could not open checkout. Please try again.</p>`;
+  }
 }
-$("buy").addEventListener("click", () => {
-  if (buyUrl) { if (buyUrl.startsWith("mailto:")) location.href = buyUrl; else window.open(buyUrl, "_blank", "noopener"); return; }
-  out.innerHTML = `<div class="verdict reply"><h2>Analysis packs are opening soon</h2><p>${esc(PACK_TEXT)}. Ask the owner for an access code in the meantime.</p></div>`;
-});
-try { $("email").value = localStorage.getItem("rd_email") || ""; } catch {}
+
+// Main purchase button
+$("buy").addEventListener("click", openPaddleCheckout);
+
+// ========================================
+// REFRESH CREDIT BALANCE
+// ========================================
+
+async function refreshBal() {
+  const email = emailVal();
+  const ok = validEmail(email);
+
+  if (ok) {
+    try {
+      localStorage.setItem("rd_email", email);
+    } catch {}
+  }
+
+  try {
+    const r = await post(
+      "/api/status",
+      ok ? { email } : {}
+    );
+
+    if (r.ok) {
+      showBal(ok ? r.d.balance : null);
+    }
+  } catch (err) {
+    console.error("Balance refresh failed:", err);
+  }
+}
+
+try {
+  $("email").value = localStorage.getItem("rd_email") || "";
+} catch {}
+
 $("email").addEventListener("change", refreshBal);
+
 refreshBal();
+
+// ========================================
+// PAYWALL AND ACCESS CODE REDEMPTION
+// ========================================
 
 function paywall(d) {
   out.innerHTML =
     `<div class="verdict reply"><h2>You’re out of free analyses</h2><p>${esc(d.error)}</p></div>` +
-    (d.buy_url ? `<a class="buy" href="${esc(d.buy_url)}" target="_blank" rel="noopener">Buy an analysis pack</a>` : `<p class="empty">Ask the owner for an access code.</p>`) +
-    `<div class="field"><label for="code">Have an access code?</label><input id="code" placeholder="HOST-XXXX">
-     <button class="ghost" id="redeem" style="margin-top:8px">Redeem code</button><p class="bal" id="rmsg"></p></div>`;
+    `<button class="primary" id="buyPack" type="button">Buy analysis pack</button>` +
+    `<div class="field" style="margin-top:20px">
+      <label for="code">Have an access code?</label>
+      <input id="code" placeholder="HOST-XXXX">
+      <button class="ghost" id="redeem" style="margin-top:8px">Redeem code</button>
+      <p class="bal" id="rmsg"></p>
+    </div>`;
+
+  // Paddle checkout button on paywall
+  $("buyPack").addEventListener("click", openPaddleCheckout);
+
+  // Existing access code redemption
   $("redeem").onclick = async () => {
     $("rmsg").textContent = "Checking…";
+
     try {
-      const r = await post("/api/redeem", { email: emailVal(), code: $("code").value });
-      if (!r.ok) { $("rmsg").textContent = r.d.error; return; }
+      const r = await post("/api/redeem", {
+        email: emailVal(),
+        code: $("code").value
+      });
+
+      if (!r.ok) {
+        $("rmsg").textContent = r.d.error;
+        return;
+      }
+
       showBal(r.d.balance);
-      out.innerHTML = `<p class="empty">Added ${an(r.d.added)}. Press “Analyze this review” again.</p>`;
-    } catch { $("rmsg").textContent = "Could not reach the server. Try again."; }
+
+      out.innerHTML =
+        `<p class="empty">Added ${an(r.d.added)}. Press “Analyze this review” again.</p>`;
+
+    } catch {
+      $("rmsg").textContent = "Could not reach the server. Try again.";
+    }
   };
 }
 
+// ========================================
+// ANALYZE REVIEW
+// ========================================
+
 btn.addEventListener("click", async () => {
   const review = $("review").value.trim();
-  if (!validEmail(emailVal())) { out.innerHTML = `<p class="error">Enter your email first.</p>`; return; }
-  if (review.length < 20) { out.innerHTML = `<p class="error">Paste the full review first (at least 20 characters).</p>`; return; }
-  btn.disabled = true; btn.textContent = "Analyzing…";
+
+  if (!validEmail(emailVal())) {
+    out.innerHTML = `<p class="error">Enter your email first.</p>`;
+    return;
+  }
+
+  if (review.length < 20) {
+    out.innerHTML = `<p class="error">Paste the full review first (at least 20 characters).</p>`;
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Analyzing…";
+
   out.innerHTML = `<p class="empty">Reading the review…</p>`;
+
   try {
-    const r = await post("/api/analyze", { email: emailVal(), review, stars: $("stars").value, facts: $("facts").value });
-    if (r.status === 402) { showBal(r.d.balance); paywall(r.d); return; }
-    if (!r.ok) throw new Error(r.d.error || "Something went wrong.");
+    const r = await post("/api/analyze", {
+      email: emailVal(),
+      review,
+      stars: $("stars").value,
+      facts: $("facts").value
+    });
+
+    if (r.status === 402) {
+      showBal(r.d.balance);
+      paywall(r.d);
+      return;
+    }
+
+    if (!r.ok) {
+      throw new Error(r.d.error || "Something went wrong.");
+    }
+
     render(r.d);
     showBal(r.d.balance);
+
   } catch (err) {
     out.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+
   } finally {
-    btn.disabled = false; btn.textContent = "Analyze this review";
+    btn.disabled = false;
+    btn.textContent = "Analyze this review";
   }
 });
 </script>
