@@ -220,7 +220,7 @@ async function metered(request, env) {
   if (user.freeUsed < FREE_REVIEWS) { user.freeUsed++; used = "free"; }
   else if (user.credits > 0) { user.credits--; used = "credit"; }
   else
-    return json({ error: "You have used your 2 free reviews. Redeem a credit code or buy credits to continue.",
+    return json({ error: "You have used your 2 free analyses. Redeem an access code or buy an analysis pack to continue.",
       needs_credits: true, buy_url: safeUrl(env.BUY_URL), balance: balance(user) }, 402);
   await putUser(env, email, user);
 
@@ -241,7 +241,7 @@ async function redeem(request, env) {
   const email = cleanEmail(body?.email);
   const code = String(body?.code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 40);
   if (!email) return json({ error: "Enter a valid email address first." }, 400);
-  if (code.length < 4) return json({ error: "Enter your credit code." }, 400);
+  if (code.length < 4) return json({ error: "Enter your access code." }, 400);
   if ((await bump(env, `ipredeem:${clientIp(request)}:${today()}`)) > 10)
     return json({ error: "Too many attempts. Try again tomorrow." }, 429);
 
