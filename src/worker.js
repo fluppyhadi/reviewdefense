@@ -1,18 +1,81 @@
 // Cloudflare Worker: /api/analyze, /api/status, /api/redeem. Everything else comes from the public/ folder.
 // Needs secret GEMINI_API_KEY (and optional GEMINI_MODEL) in the Worker's settings.
 
-const SYSTEM = `You help short-term rental hosts respond to a bad guest review.
+// Airbnb policy library. Paraphrased from Airbnb's "Authentic and trustworthy reviews" policy
+// (https://www.airbnb.com/help/article/2673), read on 30 Dec 2026. Policies change: re-check now and then.
+const REVIEWS_POLICY = "https://www.airbnb.com/help/article/2673";
+const REMOVAL_FORM = "https://www.airbnb.com/resolution/review_dispute/intro";
+const POLICIES = {
+  irrelevant: {
+    name: "Reviews that are irrelevant",
+    summary: "A review must be about the listing and based on the reviewer's own first-hand experience of the reservation. A guest who never arrived, or cancelled for reasons unrelated to the listing, has no first-hand experience.",
+    url: REVIEWS_POLICY,
+  },
+  fake: {
+    name: "Reviews that are fake",
+    summary: "A review must come from someone who took part in a real reservation.",
+    url: REVIEWS_POLICY,
+  },
+  extortion: {
+    name: "Reviews involving bias, deception, extortion, incentivization, or pressure",
+    summary: "Guests and hosts may not threaten a negative review to get a refund or compensation, and reviews may not be given or withheld in exchange for something of value.",
+    url: REVIEWS_POLICY,
+  },
+  competition: {
+    name: "Reviews used to harm competition",
+    summary: "Reviews of listings the reviewer is directly affiliated with or competes with are not allowed.",
+    url: REVIEWS_POLICY,
+  },
+  retaliatory: {
+    name: "Reviews that are retaliatory",
+    summary: "A review is retaliatory only if the reviewer broke a policy, was told about it, and then left a biased review because they were reported. Reviews that merely discuss a refund or claim are not automatically retaliatory.",
+    url: REVIEWS_POLICY,
+  },
+  content_policy: {
+    name: "Reviews that violate the Content Policy",
+    summary: "Reviews may not contain explicit, discriminatory, harmful or illegal content.",
+    url: "https://www.airbnb.com/help/article/546",
+  },
+};
+const POLICY_TEXT = Object.entries(POLICIES).map(([id, p]) => `- ${id}: "${p.name}". ${p.summary}`).join("\n");
+
+const SYSTEM = `You help short-term rental hosts handle a bad guest review. The platform is Airbnb.
 Rules:
-- Never invent facts. Use only what the host provides. If a detail is missing, write a neutral line instead.
-- Never promise the review will be removed. Removal is only plausible when a review breaks the platform's content policy (typical categories: irrelevant to the stay, retaliation or extortion, discriminatory or abusive language, private information, a stay that never happened). A review that is simply negative or unfair-but-honest usually stays up.
-- Tell the host to confirm against the platform's current review policy, because rules change.
+- Never invent facts. Use only what the host provides. If a detail is missing, write a neutral line or a [placeholder] instead.
+- Never promise removal. Airbnb removes a review only for a clear violation of one policy in the POLICY LIBRARY below. These do NOT qualify: disagreeing with the star rating, a review that mentions things outside the host's control, or subjective opinions such as "the kitchen was cramped". Airbnb generally does not mediate disputes about whether a review is accurate; the host can post a public response instead.
+- Choose policy_id ONLY from the library ids. If no policy clearly fits the review text and the host's notes, use "none" and action "reply_only". Never invent a policy name.
+- "retaliatory" needs the host to say that the guest broke a rule, was notified, and was reported before the review. Without that, do not choose it.
 - The public reply must be calm, short (60-110 words), non-defensive, written for future guests who will read it.
-- Only write a removal request when removal_chance is "medium" or "high". Otherwise set removal_request to an empty string. Never put your own assessment of the chances inside the removal request: it must read as the host's own factual, polite request to the platform and name the specific policy category it relies on.
-- If the review is positive or neutral (no complaint), action is "no_action", removal_request is empty, and public_reply is a short, warm thank-you.
+- Only when action is "report", write removal_subject and removal_request as an email-style message the host can paste into Airbnb's review dispute form or send to support: one line identifying the review [review date, reservation code], the exact policy name from the library, 2-4 factual points linking specific wording of the review (or the host's notes) to that policy, and a polite request to remove it, offering supporting documents. No emotion, no assessment of chances, no invented evidence. Use [placeholders] for details the host must fill in.
+- For action "report", check_before_sending must say which evidence to attach (for example screenshots of messages with timestamps).
+- If the review is positive or neutral, action is "no_action", removal fields are empty, public_reply is a short warm thank-you.
+POLICY LIBRARY:
+${POLICY_TEXT}
 Return ONLY JSON with keys:
-"action" ("report" when removal_chance is medium or high; "reply_only" for a negative review that cannot realistically be removed; "no_action" for positive or neutral reviews),
-"category" (short string), "removal_chance" ("low" | "medium" | "high"), "why" (2-3 sentences),
-"removal_request" (string, ready to paste, or empty), "public_reply" (string, ready to paste), "check_before_sending" (array of 1-3 short strings).`;
+"action" ("report" | "reply_only" | "no_action"), "policy_id" (a library id or "none"), "category" (short string),
+"removal_chance" ("low" | "medium" | "high"), "why" (2-3 sentences),
+"matched_text" (array of up to 2 short phrases copied EXACTLY from the review that match the policy, or []),
+"removal_subject" (string or empty), "removal_request" (string or empty), "public_reply" (string),
+"check_before_sending" (array of 1-3 short strings).`;
+
+function finalize(d, review) {
+  const p = POLICIES[d.policy_id];
+  if (d.action === "report" && !p) { // no grounded policy: do not suggest a report
+    d.action = "reply_only"; d.removal_chance = "low"; d.removal_subject = ""; d.removal_request = "";
+  }
+  const hay = review.toLowerCase();
+  const snippets = (Array.isArray(d.matched_text) ? d.matched_text : [])
+    .map((t) => String(t).trim()).filter((t) => t.length > 3 && hay.includes(t.toLowerCase())).slice(0, 2);
+  if (d.action === "report" && p) {
+    d.policy = { name: p.name, summary: p.summary, url: p.url };
+    d.matched_text = snippets;
+    d.form_url = REMOVAL_FORM;
+  } else {
+    d.policy = null; d.matched_text = []; d.removal_subject = ""; d.removal_request = "";
+  }
+  delete d.policy_id;
+  return d;
+}
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -91,7 +154,7 @@ async function analyze(request, env) {
     const data = await res.json();
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
     const clean = text.replace(/```json|```/g, "").trim();
-    return json(JSON.parse(clean));
+    return json(finalize(JSON.parse(clean), review));
   } catch {
     return json({ error: "The AI returned an unreadable answer. Try again." }, 502);
   }
