@@ -42,6 +42,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px 
 .error{color:var(--err);font-weight:600}
 .note{color:var(--muted);font-size:13px;margin-top:24px}
 .bal{color:var(--muted);font-size:14px;margin:6px 0 0}a.buy{display:inline-block;margin:8px 0;font-weight:600;color:var(--accent)}
+.policy{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:20px;background:var(--bg)}.policy h3{margin:0 0 4px;font-size:15px}.policy p{margin:4px 0;font-size:14px;color:var(--muted)}.policy a{color:var(--accent);font-weight:600}mark{background:#ffe08a;color:#1b2733;padding:0 3px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -104,9 +105,19 @@ function render(d) {
   }[action];
   const checks = Array.isArray(d.check_before_sending) ? d.check_before_sending : [];
   const removal = String(d.removal_request || "").trim();
+  const subject = String(d.removal_subject || "").trim();
+  const pol = d.policy;
+  const hits = Array.isArray(d.matched_text) ? d.matched_text : [];
+  const policyCard = action === "report" && pol
+    ? `<div class="policy"><h3>Policy reference (Airbnb)</h3><p><strong>${esc(pol.name)}</strong></p><p>${esc(pol.summary)}</p>` +
+      (hits.length ? `<p>Where the review matches: ${hits.map((t) => `<mark>${esc(t)}</mark>`).join(" ")}</p>` : "") +
+      `<p><a href="${esc(pol.url)}" target="_blank" rel="noopener">Read the policy</a>` +
+      (d.form_url ? ` · <a href="${esc(d.form_url)}" target="_blank" rel="noopener">Open Airbnb’s review dispute form</a>` : "") + `</p></div>`
+    : "";
   out.innerHTML =
     `<div class="verdict ${meta.cls}"><h2>${meta.label}</h2><p><strong>${esc(d.category)}.</strong> ${esc(d.why)}</p></div>` +
-    (action === "report" && removal ? block("Removal request", removal) : "") +
+    policyCard +
+    (action === "report" && removal ? block("Removal request (email or dispute form)", (subject ? `Subject: ${subject}\n\n` : "") + removal) : "") +
     block(action === "no_action" ? "Thank-you reply" : "Public reply", d.public_reply) +
     (checks.length ? `<div class="block"><h3>Check before you send</h3><ul class="check">${checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : "");
 }
