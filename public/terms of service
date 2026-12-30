@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms of Service | Review Defense Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--panel:#fff;--ink:#1b2733;--muted:#5b6b7a;--line:#d3dce6;--accent:#0f4c81}
+@media (prefers-color-scheme:dark){:root{--bg:#10171e;--panel:#18222c;--ink:#e6edf3;--muted:#93a4b3;--line:#2a3846;--accent:#6fb1ec}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif;line-height:1.6}
+main{max-width:740px;margin:0 auto;padding:32px 20px 64px}
+a{color:var(--accent);font-weight:600}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.15;margin:12px 0 4px}
+h2{font-size:19px;margin:28px 0 6px}
+p,li{margin:6px 0}ul{padding-left:20px}
+.meta{color:var(--muted);font-size:14px;margin:0 0 8px}
+.back{font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">← Back to Review Defense Kit</a>
+<h1>Terms of Service</h1>
+<p class="meta">Last updated: 30 December 2026</p>
+
+<h2>1. Who we are</h2>
+<p>Review Defense Kit (the “Service”) is operated by Abdul Hadi Khan, an individual based in Pakistan (“we”, “us”). Contact: <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a>.</p>
+<h2>2. What the Service does</h2>
+<p>The Service helps short-term rental hosts assess a guest review against a platform’s published review policy. It drafts (a) a request the host can submit through the platform’s own review dispute process, only when a policy appears to apply, and (b) a calm public reply. The results are AI-generated drafts and may contain mistakes.</p>
+<h2>3. What the Service does not do</h2>
+<ul>
+<li>We do not submit anything for you and have no access to your platform accounts.</li>
+<li>We do not write, post, buy, sell or edit reviews.</li>
+<li>We do not guarantee that any review will be removed. The platform alone decides.</li>
+<li>We are not a law firm and nothing here is legal advice. Platform policies change, so check the platform’s current policy before you submit anything.</li>
+</ul>
+<h2>4. No affiliation</h2>
+<p>Airbnb, Vrbo and Booking.com are trademarks of their respective owners. We are not affiliated with, endorsed by or sponsored by them.</p>
+<h2>5. Your responsibilities</h2>
+<ul>
+<li>Use the Service only for reviews of your own listings, and only submit statements that are true.</li>
+<li>Do not use it to harass or defame guests, invent facts or evidence, pressure anyone, or obtain or offer fake reviews.</li>
+<li>Remove guests’ names and contact details before pasting a review.</li>
+<li>No automated or bulk access, and no attempts to get around usage limits.</li>
+</ul>
+<h2>6. Free analyses and analysis packs</h2>
+<p>Each email address gets 2 free analyses. After that you can buy an analysis pack, which is a set number of analyses (for example 6). A pack is a usage allowance for the Service. It has no cash value, cannot be transferred, and cannot be exchanged for money except as described in the <a href="/refund.html">Refund Policy</a>.</p>
+<p>An analysis is counted only when the Service returns a result. If it fails with an error, the analysis is not counted. Packs do not expire while the Service operates. If we shut the Service down, we will refund unused analyses.</p>
+<h2>7. Payments</h2>
+<p>Paid orders are processed by Paddle.com, our merchant of record, which handles payment, taxes and receipts. Paddle’s terms apply to your purchase.</p>
+<h2>8. Availability and changes</h2>
+<p>The Service is provided as available and may change or be interrupted. We may change features or prices for future purchases. Packs you have already bought are not affected.</p>
+<h2>9. Disclaimer and liability</h2>
+<p>To the extent the law allows, the Service is provided “as is” without warranties. We are not liable for indirect or consequential loss, lost bookings or revenue, or a platform’s decision about a review. Our total liability for any claim is limited to the amount you paid us in the 12 months before the claim. Nothing in these terms limits liability that cannot be limited by law, or your statutory consumer rights.</p>
+<h2>10. Governing law</h2>
+<p>These terms are governed by the laws of Pakistan. If you are a consumer, you keep any mandatory rights you have under the law of the country where you live.</p>
+<h2>11. Contact</h2>
+<p>Questions about these terms: <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a>.</p>
+
+<footer><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a> · <a href="mailto:khanhadi0009@gmail.com">khanhadi0009@gmail.com</a></footer>
+</main>
+</body>
+</html>
