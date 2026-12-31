@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 
-<!-- Paddle.js -->
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 
 <style>
@@ -114,14 +113,43 @@ footer.site a{color:var(--accent);font-weight:600}
 const $ = (id) => document.getElementById(id);
 const out = $("out"), btn = $("go");
 
-// ========================================
-// PADDLE INITIALIZATION - LIVE ENVIRONMENT
-// ========================================
-
 const PADDLE_PRICE_ID = "pri_01mb38c0ghdbhny32s94v0zv0c";
 
+let latestBalance = null;
+let creditsBeforeCheckout = null;
+
 Paddle.Initialize({
-  token: "live_73d7e0ab3ac4876cac68703e563"
+  token: "live_73d7e0ab3ac4876cac68703e563",
+
+  // Refresh the customer's balance after a successful checkout.
+  eventCallback: function(data) {
+    if (data.name === "checkout.completed") {
+      out.innerHTML =
+        `<p class="empty">Payment successful! Updating your credit balance…</p>`;
+
+      setTimeout(async function() {
+        // The webhook may take a moment to finish processing.
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const balance = await refreshBal();
+
+          if (
+            balance &&
+            creditsBeforeCheckout !== null &&
+            balance.credits > creditsBeforeCheckout
+          ) {
+            out.innerHTML =
+              `<p class="empty">Payment successful! Your credits have been added. You can continue analyzing reviews.</p>`;
+            return;
+          }
+
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
+
+        out.innerHTML =
+          `<p class="empty">Payment successful. Your balance may take a little longer to update. Please refresh the page in a moment.</p>`;
+      }, 1500);
+    }
+  }
 });
 
 // ========================================
@@ -258,6 +286,10 @@ function openPaddleCheckout() {
     return;
   }
 
+  creditsBeforeCheckout = latestBalance
+    ? latestBalance.credits
+    : null;
+
   try {
     Paddle.Checkout.open({
       items: [
@@ -287,7 +319,6 @@ function openPaddleCheckout() {
   }
 }
 
-// Main purchase button
 $("buy").addEventListener("click", openPaddleCheckout);
 
 // ========================================
@@ -311,11 +342,20 @@ async function refreshBal() {
     );
 
     if (r.ok) {
-      showBal(ok ? r.d.balance : null);
+      const balance = ok ? r.d.balance : null;
+      showBal(balance);
+
+      if (balance) {
+        latestBalance = balance;
+      }
+
+      return balance;
     }
   } catch (err) {
     console.error("Balance refresh failed:", err);
   }
+
+  return null;
 }
 
 try {
@@ -341,10 +381,8 @@ function paywall(d) {
       <p class="bal" id="rmsg"></p>
     </div>`;
 
-  // Paddle checkout button on paywall
   $("buyPack").addEventListener("click", openPaddleCheckout);
 
-  // Existing access code redemption
   $("redeem").onclick = async () => {
     $("rmsg").textContent = "Checking…";
 
